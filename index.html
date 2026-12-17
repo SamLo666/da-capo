@@ -227,7 +227,16 @@ main header,.tray{flex-wrap:wrap}.tray{gap:6px}main header button{padding:9px 11
 #transport,#pitch{position:absolute;z-index:9;background:#091314ed;padding:6px 10px;border-radius:14px;font-variant-numeric:tabular-nums}#transport{bottom:10px;left:3%;width:94%;display:flex;gap:10px;align-items:center;font-size:14px}#transport button{min-height:42px;padding:6px 11px}#tune[aria-pressed=true]{background:var(--mint);color:#122620}#pitch{top:12px;left:50%;transform:translateX(-50%);text-align:center;min-width:190px;pointer-events:none}#note{display:block;color:var(--mint);font-size:21px}#dial{height:6px;background:linear-gradient(90deg,#c99b6b,#607672 40%,#94f7bf 50%,#607672 60%,#c99b6b);border-radius:6px;margin:7px;position:relative}#dial i{position:absolute;background:white;width:3px;height:14px;top:-4px;left:50%}#progress{display:none}.cinema #transport{bottom:max(94px,calc(env(safe-area-inset-bottom) + 84px))}.cinema.hideHUD #transport{display:none}
 @media(max-width:1100px){main header .brand span{display:none}main header .tray{gap:4px}main header .tray button{font-size:14px;padding:8px}main header .tray svg{display:none}}
 @media(max-width:730px){#choices{grid-template-columns:1fr;gap:10px;margin:20px 0}#choices button{display:grid;grid-template-columns:60px 1fr;text-align:left;padding:16px 20px;gap:3px 10px}#choices svg{grid-row:1/3;margin:0}#welcome{padding:3vh 0}#welcome>svg{margin-bottom:8px}#entry header{margin:0}#transport{gap:5px;font-size:12px;padding:4px}#transport button{padding:5px 8px;font-size:13px}#pitch{top:58px}.cinema #transport{bottom:144px}#pair .learn,#phoneScreen header button{font-size:13px;padding:8px}#phoneScreen header{gap:3px}}
-@media(orientation:landscape) and (max-height:530px){#phoneStage{height:calc(100dvh - 86px)}#phoneScreen .zline{grid-column:2;margin:0;width:100%}#phoneScreen .zline select{max-width:100%}#phoneScreen .options button{font-size:13px;min-height:37px}#phoneScreen .options{gap:4px}}</style>
+@media(orientation:landscape) and (max-height:530px){#phoneStage{height:calc(100dvh - 86px)}#phoneScreen .zline{grid-column:2;margin:0;width:100%}#phoneScreen .zline select{max-width:100%}#phoneScreen .options button{font-size:13px;min-height:37px}#phoneScreen .options{gap:4px}}
+#gainBox{background:#0e191b;padding:13px;border-radius:14px;margin:12px 0;border:1px solid #36464a}
+#gainBox output{color:var(--mint);font-variant-numeric:tabular-nums}
+#soundPanel #gainSlide{display:block;width:100%;height:38px;margin:4px 0;touch-action:none}
+#gainBox .options button{flex:1;padding:6px;min-height:40px;font-size:14px}
+#gainRail{height:8px;border-radius:8px;overflow:hidden;background:#334245;margin:12px 0 6px}
+#gainFill{height:100%;width:0;background:var(--mint)}
+#soundPanel #gainBox p{font-size:14px;margin:5px 0 0}#gainRead{font-size:14px;min-height:22px}
+#sound.gained{color:var(--mint)}#sound.gained:after{content:attr(data-db);font-size:12px}
+</style>
 <section id="entry"><header><div class="brand">Da Capo</div><button id="lang">English</button></header>
 <div id="welcome"><svg viewBox="0 0 224 56"><path d="M4 25v6"/><path d="M16 23v10"/><path d="M28 19v18"/><path d="M40 24v8"/><path d="M52 14v28"/><path d="M64 6v44"/><path d="M76 20v16"/><path d="M88 13v30"/><path d="M100 23v10"/><path d="M112 25v6"/><path d="M124 20v16"/><path d="M136 9v38"/><path d="M148 1v54"/><path d="M160 12v32"/><path d="M172 22v12"/><path d="M184 17v22"/><path d="M196 24v8"/><path d="M208 20v16"/><path d="M220 25v6"/></svg>
 <h1><span data-en="Which device are you using?">今天用哪台裝置練習？</span></h1>
@@ -333,7 +342,13 @@ main header,.tray{flex-wrap:wrap}.tray{gap:6px}main header button{padding:9px 11
 
 <dialog id="soundPanel" aria-labelledby="soundTitle">
  <div class="soundLine"><h2 id="soundTitle">演奏音質</h2><button id="dismiss">完成</button></div>
- <p id="deviceInfo">啟用麥克風後，可查看瀏覽器回報的收音設定。</p>
+ <div id="gainBox">
+<div class="soundLine"><label for="gainSlide"><span data-en="Microphone gain">麥克風增益</span></label><output id="gainDB" for="gainSlide">0 dB</output></div>
+<input type="range" min="-12" max="24" step="1" id="gainSlide" value="0">
+<div class="options"><button data-gain="0"><span data-en="Reset">歸零</span></button><button data-gain="6">+6 dB</button><button data-gain="12">+12 dB</button><button data-gain="18">+18 dB</button></div>
+<div id="gainRail"><div id="gainFill"></div></div><div id="gainRead"></div>
+<p><span data-en="Try +6 dB for singing. Aim for −12 to −6 dBFS on your loudest note. Reset before playing brass. Digital gain affects new recordings and saved videos.">唱歌先試 +6 dB。最強音的峰值以 −12 至 −6 dBFS 為目標。吹銅管前先歸零。數碼增益會套用到新錄影及儲存的影片。</span></p></div>
+<p id="deviceInfo">啟用麥克風後，可查看瀏覽器回報的收音設定。</p>
  <label class="soundLine">音樂收音<input type="checkbox" id="musicMode" checked></label>
  <p>盡量關閉語音處理。切換後會重新連接麥克風。</p>
  <label class="soundLine">回放時關閉麥克風<input type="checkbox" id="cleanPlay" checked></label>
@@ -395,11 +410,42 @@ const panel=el('soundPanel'),musicMode=el('musicMode'),cleanPlay=el('cleanPlay')
 const voiceOptions={voiceIsolation:'vi',autoGainControl:'agc',noiseSuppression:'ns',echoCancellation:'ec'};
 let takeMax=null,lastMax=null,lastSettings=null,lastDevice='',reconnectAndRecord=false;
 const sessionType=type=>{try{if(navigator.audioSession)navigator.audioSession.type=type}catch{}};
+let gainDb=0,gainNode=null,gainOut=null,gainBusy=false,gainHold=0,gainUntil=0,settleGain=0;
+const slider=el('gainSlide');
+function gainUI(){
+ const available=!!gainOut&&!!gainNode;
+ slider.disabled=!available;
+ for(const b of document.querySelectorAll('[data-gain]'))b.disabled=!available&&b.dataset.gain!=='0';
+ slider.value=gainDb;
+ const label=(gainDb>0?'+':'')+gainDb+' dB';
+ el('gainDB').textContent=label;
+ el('sound').classList.toggle('gained',gainDb!==0);el('sound').dataset.db=label;
+ if(!available){el('gainFill').style.width='0';el('gainRead').textContent=stream?.getAudioTracks().length?tx('此瀏覽器不支援增益','Gain unavailable'):tx('請先啟用麥克風','Enable the mic first')}
+}
+function changeGain(v){
+ if(mode==='rec'||(v&&!gainNode))return;
+ gainDb=Math.max(-12,Math.min(24,Math.round(v)));gainHold=peak=clipped=0;settleGain=performance.now()+150;
+ if(gainNode)gainNode.gain.value=10**(gainDb/20);
+ if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});
+ gainUI()
+}
+slider.oninput=()=>changeGain(+slider.value);
+for(const b of document.querySelectorAll('[data-gain]'))b.onclick=()=>changeGain(+b.dataset.gain);
+function gainMeter(x,now){
+ if(!panel.open||!gainOut)return;if(now<settleGain){el('gainRead').textContent='…';el('gainFill').style.width='0';return}
+ if(x>=gainHold||now>gainUntil){gainHold=x;gainUntil=now+1300}
+ const hot=gainHold>.89;
+ const col=hot?'#ff8194':gainHold>.5?'#ffcc75':'var(--mint)';
+ el('gainFill').style.width=Math.max(0,Math.min(100,(60+20*Math.log10(x))*100/60))+'%';
+ el('gainFill').style.background=el('gainRead').style.color=col;
+ const reading=ctx.state!=='running'?tx('收音暫停','Input paused'):tx('峰值 ','Peak ')+peakText(gainHold)+(hot?tx(' · 請降低增益',' · Lower gain'):'');
+ if(el('gainRead').textContent!==reading)el('gainRead').textContent=reading
+}
 function peakText(value){
  if(value===null)return '—';
  return value<.0001?tr('低於 −80 dBFS'):(20*Math.log10(value)).toFixed(1)+' dBFS';
 }
-function soundInfo(){
+function soundInfo(){gainUI();
  const track=stream?.getAudioTracks()[0];
  if(track&&track.readyState==='live'){
   lastSettings=track.getSettings?.()||{};
@@ -420,7 +466,7 @@ function soundInfo(){
    tr('試奏最響的一句，讓峰值約在 −12 至 −6 dBFS。若聲音仍然模糊，試把 iPad 放到喇叭口側前方。');
  el('listen').hidden=!url||!track;
 }
-el('sound').onclick=()=>{soundInfo();panel.showModal()};
+el('sound').onclick=()=>{gainHold=0;if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});soundInfo();panel.showModal()};
 el('dismiss').onclick=()=>panel.close();
 el('listen').onclick=()=>{panel.close();play()};
 musicMode.onchange=()=>{
@@ -449,6 +495,7 @@ async function openMedia(video,wanted,seq){
  }
 }
 function clearMeter(){
+ gainOut?.stream.getTracks().forEach(t=>t.stop());gainOut=gainNode=null;gainHold=0;
  if(ctx)ctx.close().catch(()=>{});
  ctx=analyser=samples=null;peak=clipped=0;el('meter').hidden=true;
 }
@@ -457,8 +504,13 @@ function startMeter(s){
  try{
   ctx=new AudioContext();ctx.resume().catch(()=>{});analyser=ctx.createAnalyser();analyser.fftSize=4096;
   samples=new Float32Array(analyser.fftSize);
-  // Meter only. MediaRecorder always receives the microphone track directly.
-  ctx.createMediaStreamSource(s).connect(analyser);
+  const input=ctx.createMediaStreamSource(s);
+  try{
+   gainNode=ctx.createGain();gainNode.gain.value=10**(gainDb/20);
+   gainOut=ctx.createMediaStreamDestination();
+   gainOut.channelCount=s.getAudioTracks()[0]?.getSettings?.().channelCount===2?2:1;
+   input.connect(gainNode);gainNode.connect(analyser);gainNode.connect(gainOut);
+  }catch{input.disconnect();gainOut?.stream.getTracks().forEach(t=>t.stop());gainNode=gainOut=null;input.connect(analyser)}
  }catch{clearMeter()}
  soundInfo();
 }
@@ -671,7 +723,7 @@ function closeAll(msg=''){
  ++sequence;clearTimeout(limit);release();
  if(rec&&rec.state!=='inactive')rec.stop();rec=null;
  detach();native.value='';micId='';mic.replaceChildren(new Option(tr('系統預設'),''));mic.title='';
- frontZoom=rearZoom=zoomValue=1;
+ frontZoom=rearZoom=zoomValue=1;gainDb=0;gainUI();
  lastSettings=takeMax=lastMax=null;lastDevice='';soundInfo();
  notice.textContent=msg;show('off');
 }
@@ -718,14 +770,26 @@ function record(){
  if(role==='host'&&!dual){showPair();return}
  if(dual&&(sidePaused||side.readyState<2||!side.videoWidth||side.srcObject?.getVideoTracks()[0]?.muted)){notice.textContent=tr('側鏡尚未就緒，請打開 iPhone 的 Safari 或中斷配對。');return}
  if(!stream?.getAudioTracks().some(t=>t.readyState==='live')){resumeCapture(true);return}
- if(ctx?.state==='suspended')ctx.resume().catch(()=>{});
+ if(gainDb){
+  if(gainBusy)return;
+  if(!gainOut||gainOut.stream.getAudioTracks()[0]?.readyState!=='live'){
+   notice.textContent=tx('增益無法啟用，請在音質中歸零。','Gain unavailable. Reset gain in Sound.');return
+  }
+  if(ctx.state!=='running'){
+   const target=ctx,seq=sequence;gainBusy=true;
+   const finish=()=>{gainBusy=false;if(seq!==sequence||ctx!==target||!['ready','done','arming'].includes(mode))return;
+    if(ctx.state==='running')record();else{show(url?'done':'ready');notice.textContent=tx('增益暫停，請再按錄影或將增益歸零。','Gain paused. Tap Record again or reset gain.')}};
+   Promise.race([target.resume(),new Promise(resolve=>setTimeout(resolve,1200))]).then(finish,finish);return
+  }
+ }else if(ctx?.state==='suspended')ctx.resume().catch(()=>{});
  takeMax=null;peak=clipped=0;
  notice.textContent='';const seq=sequence;const chunks=[];let failed=false;
  try{
   const type=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported?.(t)&&review.canPlayType(t));
   ++playId;review.pause();live.hidden=false;
   if(live.paused)live.play().catch(()=>{});
-  const source=captureSource();
+  const captured=captureSource();
+  const source=gainDb?new MediaStream([...captured.getVideoTracks(),gainOut.stream.getAudioTracks()[0]]):captured;
   let r;
   try{r=new MediaRecorder(source,{...(type?{mimeType:type}:{}),videoBitsPerSecond:3200000,audioBitsPerSecond:256000})}catch{r=new MediaRecorder(source)}
   rec=r;r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
@@ -802,7 +866,7 @@ function draw(now){if(mode==='play')tickPlayer(now);
   analyser.getFloatTimeDomainData(samples);peak*=.94;
   let instant=0;
   for(const x of samples)instant=Math.max(instant,Math.abs(x));
-  peak=Math.max(peak,instant);
+  peak=Math.max(peak,instant);gainMeter(instant,now);
   if(mode==='rec'&&ctx?.state==='running'&&instant>(takeMax??-1)){
    takeMax=instant;el('takePeak').textContent=tr('峰值 ')+peakText(takeMax);
   }
