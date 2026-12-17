@@ -90,7 +90,7 @@ button:active,a:active{transform:scale(.97)}
  .row .tray>*{font-size:14px;padding:8px}.trio,.row .tray{width:auto}.tray svg{display:none}#wave{height:36px;margin:0}#cover p{margin:2px}#cover h1{font-size:23px}#cover{padding:0}
 }
 #frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#06090a;pointer-events:none}
-#frame.selfie{transform:scaleX(-1)}
+.mirror[aria-pressed=true]{background:var(--mint);color:#11291f} .mirror{font-variant-numeric:tabular-nums}
 #captureTools,.inputGroup,.zoomGroup{display:flex;align-items:center;gap:10px;min-width:0}
 #captureTools{justify-content:space-between;margin:12px 0 0;gap:24px}
 .inputGroup{flex:1}.zoomGroup{flex:1;max-width:500px}
@@ -235,14 +235,14 @@ main header,.tray{flex-wrap:wrap}.tray{gap:6px}main header button{padding:9px 11
 <div id="choices"><button id="pick0"><svg viewBox="0 0 48 48"><rect x="3" y="9" width="42" height="30" rx="5"/><path d="M19 35h10"/></svg><b>iPad</b><small><span data-en="Host · Show QR code">主機 · 顯示配對碼</span></small></button><button id="pick1"><svg viewBox="0 0 48 48"><rect x="13" y="3" width="22" height="42" rx="5"/><path d="M21 8h6M21 40h6"/></svg><b>iPhone</b><small><span data-en="Side camera · Scan QR">側鏡 · 掃描配對碼</span></small></button><button id="pick2"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="10" fill="currentColor"/></svg><b><span data-en="Use one device">我想單機使用</span></b><small><span data-en="Record and replay">直接錄影與回放</span></small></button></div>
 <div class="options"><button class="learn"><span data-en="Quick guide">首次使用？</span></button><button id="install"><span data-en="Add to Home Screen">加入主畫面</span></button></div></div></section>
 <dialog id="guide"><header><h2><span data-en="Quick guide">練習指南</span></h2><button id="got">OK</button></header>
-<details><summary><span data-en="One device">單機練習</span></summary><p><span data-en="Choose Use one device and allow camera and mic. Tap Record or press Space. Repeat to stop and listen.">選「我想單機使用」，允許相機和麥克風。按一次開始錄影，再按一次停止並回放。空白鍵也可以操作。</span></p></details><details><summary><span data-en="Pair two devices">兩台裝置如何配對？</span></summary><p><span data-en="① Choose iPad on your tablet and allow camera and mic. ② Choose iPhone on your phone and scan the iPad. ③ Face the phone screen toward the iPad front camera. Hold all four pink corners in view for a few seconds. Only pair your own devices.">① 在 iPad 選 iPad，允許相機和麥克風。② 在 iPhone 選 iPhone，用後鏡掃 iPad。③ 將手機螢幕朝向 iPad 前鏡，讓四個粉紅角標都入鏡，保持幾秒。只掃自己的裝置。</span></p></details><details><summary><span data-en="Frame the side view">調整側鏡</span></summary><p><span data-en="Keep the phone open at your side. Tap iPhone on the iPad to switch, rotate or zoom. In Layout, drag or pinch either view. Only the iPad records audio.">手機放在身旁，保持頁面開啟。按 iPad 的「iPhone」可換鏡、旋轉及縮放。用「排版」拖動或雙指縮放。錄影只用 iPad 收音。</span></p></details><details><summary><span data-en="Music · Wide Spectrum">演奏收音 · 寬頻譜</span></summary><p><span data-en="With the mic active, swipe down from the top right. Open the app’s audio controls in Control Center. If available, choose Wide Spectrum or Standard instead of Voice Isolation. Keep Music mode on in Sound. Play your loudest note and move the mic back if the meter turns red.">啟用麥克風後，從右上角下滑開啟控制中心，點目前 App 的音訊控制。若有「麥克風模式」，選「寬頻譜」或「標準」，避免「語音隔離」。若沒有此選項，保留「音質」中的音樂收音。試吹最強音，峰值接近紅色就把麥克風移遠。</span></p></details><details><summary><span data-en="Replay and pitch">回放與音準</span></summary><p><span data-en="Drag to seek or press ← / → to move one second. P pauses or resumes. R replays. Tuner shows concert pitch. Negative is flat, positive is sharp. Use single notes. Chords and noise can mislead it. Save before recording another take.">拖動進度條或按 ← → 每次移動一秒。P 暫停或繼續，R 重播。按「調音器」看實音，負數偏低、正數偏高。適合單音，和弦與噪音可能誤判。下一段會取代上一段，記得先儲存。</span></p></details><details><summary><span data-en="Add to Home Screen">加入主畫面</span></summary><p><span data-en="Open this page in Safari → Share → More if needed → Add to Home Screen → enable Open as Web App if shown → Add. Repeat on the other device. Launch from the Da Capo icon.">在 Safari 打開此頁 → 分享 → 更多（如有需要）→ 加入主畫面 → 若有「作為網頁 App 打開」請開啟 → 加入。下次點 Da Capo 圖示即可。兩台裝置可分別加入。</span></p></details></dialog><dialog id="remote"><header><h2>iPhone</h2><button id="rdone">OK</button></header><div class="options"><button id="rLens">⇄</button><button id="rWide">橫向</button><button id="rTall">直向</button><button id="rTurn">旋轉 90°</button></div><label class="zline"><select id="rCam" hidden aria-label="Camera"></select><input id="rZoom" aria-label="Zoom" type="range" min="1" max="4" step=".1" value="1"><output id="rValue">1.0×</output></label><p id="rmsg"></p></dialog><main hidden>
+<details><summary><span data-en="One device">單機練習</span></summary><p><span data-en="Choose Use one device and allow camera and mic. Tap Record or press Space. Repeat to stop and listen.">選「我想單機使用」，允許相機和麥克風。按一次開始錄影，再按一次停止並回放。空白鍵也可以操作。</span></p></details><details><summary><span data-en="Pair two devices">兩台裝置如何配對？</span></summary><p><span data-en="① Choose iPad on your tablet and allow camera and mic. ② Choose iPhone on your phone and scan the iPad. ③ Face the phone screen toward the iPad front camera. Hold all four pink corners in view for a few seconds. Only pair your own devices.">① 在 iPad 選 iPad，允許相機和麥克風。② 在 iPhone 選 iPhone，用後鏡掃 iPad。③ 將手機螢幕朝向 iPad 前鏡，讓四個粉紅角標都入鏡，保持幾秒。只掃自己的裝置。</span></p></details><details><summary><span data-en="Frame the side view">調整側鏡</span></summary><p><span data-en="Mirror flips only the selected front camera in preview and recording. Keep the phone open at your side. Tap iPhone on the iPad to switch, rotate or zoom. In Layout, drag or pinch either view. Only the iPad records audio.">「左右鏡像」只翻轉所選前鏡的預覽及錄影。手機放在身旁，保持頁面開啟。按 iPad 的「iPhone」可換鏡、旋轉及縮放。用「排版」拖動或雙指縮放。錄影只用 iPad 收音。</span></p></details><details><summary><span data-en="Music · Wide Spectrum">演奏收音 · 寬頻譜</span></summary><p><span data-en="With the mic active, swipe down from the top right. Open the app’s audio controls in Control Center. If available, choose Wide Spectrum or Standard instead of Voice Isolation. Keep Music mode on in Sound. Play your loudest note and move the mic back if the meter turns red.">啟用麥克風後，從右上角下滑開啟控制中心，點目前 App 的音訊控制。若有「麥克風模式」，選「寬頻譜」或「標準」，避免「語音隔離」。若沒有此選項，保留「音質」中的音樂收音。試吹最強音，峰值接近紅色就把麥克風移遠。</span></p></details><details><summary><span data-en="Replay and pitch">回放與音準</span></summary><p><span data-en="Drag to seek or press ← / → to move one second. P pauses or resumes. R replays. Tuner shows concert pitch. Negative is flat, positive is sharp. Use single notes. Chords and noise can mislead it. Save before recording another take.">拖動進度條或按 ← → 每次移動一秒。P 暫停或繼續，R 重播。按「調音器」看實音，負數偏低、正數偏高。適合單音，和弦與噪音可能誤判。下一段會取代上一段，記得先儲存。</span></p></details><details><summary><span data-en="Add to Home Screen">加入主畫面</span></summary><p><span data-en="Open this page in Safari → Share → More if needed → Add to Home Screen → enable Open as Web App if shown → Add. Repeat on the other device. Launch from the Da Capo icon.">在 Safari 打開此頁 → 分享 → 更多（如有需要）→ 加入主畫面 → 若有「作為網頁 App 打開」請開啟 → 加入。下次點 Da Capo 圖示即可。兩台裝置可分別加入。</span></p></details></dialog><dialog id="remote"><header><h2>iPhone</h2><button id="rdone">OK</button></header><div class="options"><button id="rLens">⇄</button><button class="mirror" hidden aria-pressed="false" id="rMirror"></button><button id="rWide">橫向</button><button id="rTall">直向</button><button id="rTurn">旋轉 90°</button></div><label class="zline"><select id="rCam" hidden aria-label="Camera"></select><input id="rZoom" aria-label="Zoom" type="range" min="1" max="4" step=".1" value="1"><output id="rValue">1.0×</output></label><p id="rmsg"></p></dialog><main hidden>
 <header>
 <div class="brand"><svg viewBox="0 0 32 32"><path d="M6 10a12 12 0 1 1-1 10M6 3v7h7M12 16v3m4-8v12m4-10v7" stroke-width="2.4"/></svg>Da Capo <span>練習回放</span></div>
 <div class="tray" style="width:auto">
 <button class="learn"><span data-en="Quick guide">首次使用？</span></button><button id="remoteBtn" hidden>iPhone</button><button id="layout" hidden>排版</button>
 <button id="duoBtn">雙機位</button>
 <button id="sound" aria-label="音質設定" title="音質設定"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg><span>音質</span></button>
-<button id="flip" hidden><svg viewBox="0 0 24 24"><path d="M2 9V6h5l2-3h6l2 3h5v3m0 6v5H2v-5M8 11a4.5 4.5 0 0 1 8 0m0-3v3h-3m3 4a4.5 4.5 0 0 1-8 0m0 3v-3h3"/></svg>切換鏡頭</button>
+<button class="mirror" hidden aria-pressed="false" id="mirror"></button><button id="flip" hidden><svg viewBox="0 0 24 24"><path d="M2 9V6h5l2-3h6l2 3h5v3m0 6v5H2v-5M8 11a4.5 4.5 0 0 1 8 0m0-3v3h-3m3 4a4.5 4.5 0 0 1-8 0m0 3v-3h3"/></svg>切換鏡頭</button>
 <button id="full"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>全畫面</button>
 <button id="exit" hidden>結束練習</button>
 </div></header>
@@ -327,7 +327,7 @@ main header,.tray{flex-wrap:wrap}.tray{gap:6px}main header button{padding:9px 11
  <header><div class="brand">Da Capo</div><button class="learn"><span data-en="Quick guide">首次使用？</span></button><button id="leavePhone">停止傳送</button></header>
  <div id="phoneStage"><video id="phonePreview" muted autoplay playsinline></video></div>
  <p id="phoneState" role="status"></p>
- <div class="options"><button id="phoneLens">改用前鏡</button><button id="phoneWide">橫向</button><button id="phoneTall">直向</button><button id="phoneTurn">旋轉 90°</button><button id="pairAgain">連線</button></div>
+ <div class="options"><button id="phoneLens">改用前鏡</button><button class="mirror" hidden aria-pressed="false" id="phMirror"></button><button id="phoneWide">橫向</button><button id="phoneTall">直向</button><button id="phoneTurn">旋轉 90°</button><button id="pairAgain">連線</button></div>
  <label class="zline"><select id="phCam" hidden aria-label="Camera"></select><input id="phZoom" aria-label="Zoom" type="range" min="1" max="4" step=".1" value="1"><output id="phValue">1.0×</output></label><p id="phoneTip">只傳送畫面，請保持 Safari 在前景。</p>
 </section>
 
@@ -515,10 +515,24 @@ function finishPlayback(){
  if(stream&&!stream.getAudioTracks().length&&!document.hidden)resumeCapture();
  else show('done');
 }
+
+let mirrorOn=false,remoteMirror=false;
+try{mirrorOn=localStorage.dcFrontMirror==='1'}catch{}
+function mirrored(){return mirrorOn&&facing==='user'&&supportsCrop}
+function mirrorUI(id,visible,on){
+ const b=el(id);b.hidden=!visible;b.setAttribute('aria-pressed',String(on));
+ b.textContent=tx('左右鏡像 · '+(on?'開':'關'),'Mirror · '+(on?'On':'Off'))
+}
+function rememberMirror(v){mirrorOn=v;try{localStorage.dcFrontMirror=v?'1':'0'}catch{}}
+el('mirror').onclick=()=>{rememberMirror(!mirrorOn);controls();drawCrop(true)};
+el('phMirror').onclick=()=>{rememberMirror(!mirrorOn);syncPhone()};
+el('rMirror').onclick=()=>sendPacket({key:'Mirror',v:!remoteMirror});
 function controls(){
  peerUI();
  const visible=!!stream&&['ready','done','rec'].includes(mode);
  el('captureTools').hidden=!visible;
+ mirrorUI('mirror',visible&&supportsCrop&&facing==='user'&&(mode!=='rec'||!!canvasTrack),mirrored());
+ live.classList.toggle('selfie',mirrored());
  document.body.classList.toggle('deviceOn',visible);
  mic.disabled=refresh.disabled=!visible||mode==='rec';
  const locked=!supportsCrop||!visible||(mode==='rec'&&!canvasTrack);
@@ -531,7 +545,7 @@ function controls(){
  zoom.setAttribute('aria-valuetext',zoomValue.toFixed(1)+tr(' 倍'));
  frame.hidden=!visible||(!dual&&zoomValue===1);frame.classList.toggle('dual',dual);
 }
-// Keep the video visible underneath the canvas. Mirror only the selfie preview.
+// Mirror only the source view, before compositing or encoding.
 function drawCrop(force=false){
  if(!stream||live.readyState<2||!paint)return;
  const w=live.videoWidth,h=live.videoHeight;
@@ -544,7 +558,8 @@ function drawCrop(force=false){
  }
  const scale=Math.min(w/frame.width,h/frame.height)/zoomValue;
  const sw=frame.width*scale,sh=frame.height*scale;
- paint.drawImage(live,(w-sw)/2,(h-sh)/2,sw,sh,0,0,frame.width,frame.height);
+ paint.save();if(mirrored()){paint.translate(frame.width,0);paint.scale(-1,1)}
+ paint.drawImage(live,(w-sw)/2,(h-sh)/2,sw,sh,0,0,frame.width,frame.height);paint.restore();
 }
 function setZoom(value){
  zoomValue=supportsCrop?Math.max(1,Math.min(4,Math.round(value*10)/10)):1;
@@ -572,7 +587,7 @@ function captureSource(){
   return new MediaStream([canvasTrack,stream.getAudioTracks()[0]]);
  }catch(error){
   endCrop();
-  if(zoomValue>1||dual)throw error;
+  if(zoomValue>1||dual||mirrored())throw error;
   return stream;
  }
 }
@@ -677,8 +692,8 @@ async function connect(restore=null,wanted=micId,retrying=false){
   if(wanted&&actual&&actual!==wanted){s.getTracks().forEach(t=>t.stop());throw Error('Different microphone')}
   stream=s;live.srcObject=s;live.muted=true;
   facing=s.getVideoTracks()[0].getSettings?.().facingMode||facing;
-  live.classList.toggle('selfie',facing==='user');
-  frame.classList.toggle('selfie',facing==='user');
+  
+  
   s.getTracks().forEach(t=>monitorTrack(s,t,seq));
   await live.play();if(sequence!==seq)return;
   startMeter(s);
@@ -971,10 +986,12 @@ el('join').onclick=async()=>{
 let localTurn=0,remoteTurn=0,lens='environment',changing=false,lensGeneration=0;
 const phoneStage=el('phoneStage');
 function syncPhone(){
+ const reflected=lens==='user'&&mirrorOn;
+ mirrorUI('phMirror',lens==='user',reflected);
  const quarter=localTurn%2;
  phonePreview.style.width=(quarter?phoneStage.clientHeight:phoneStage.clientWidth)+'px';
  phonePreview.style.height=(quarter?phoneStage.clientWidth:phoneStage.clientHeight)+'px';
- phonePreview.style.transform='translate(-50%,-50%) rotate('+localTurn*90+'deg) scale('+phoneZoom+')';
+ phonePreview.style.transform='translate(-50%,-50%) scaleX('+(reflected?-1:1)+') rotate('+localTurn*90+'deg) scale('+phoneZoom+')';
  const wide=(quarter?phonePreview.videoHeight:phonePreview.videoWidth)>(quarter?phonePreview.videoWidth:phonePreview.videoHeight);
  el('phoneWide').setAttribute('aria-pressed',String(wide));
  el('phoneTall').setAttribute('aria-pressed',String(!wide));
@@ -1024,7 +1041,7 @@ el('phoneLens').onclick=()=>switchLens();async function switchLens(index){
   if(owns())el('phoneTip').textContent=tr('無法切換，已保留原鏡頭。請確認相機權限。');
  }finally{if(owns()){changing=false;getCams(p);syncPhone()}}
 };
-function clearPhone(){phoneZoom=remoteZoom=1;cameras=[];list('ph',[]);list('r',[]);++lensGeneration;localTurn=remoteTurn=0;changing=false;lens='environment'}
+function clearPhone(){remoteMirror=false;el('rMirror').hidden=true;phoneZoom=remoteZoom=1;cameras=[];list('ph',[]);list('r',[]);++lensGeneration;localTurn=remoteTurn=0;changing=false;lens='environment'}
 const stage=el('stage'),box=el('handles'),body=document.body;
 let immersive=false,hudTimer,editing=false,chosen=1,upper=1,tiles,scene='',lastWide=null;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -1056,7 +1073,7 @@ function drawBoth(w,h){
   const x=Math.round(t.x*W),y=Math.round(t.y*H),tw=Math.round((t.x+t.w)*W)-x,th=Math.round((t.y+t.h)*H)-y;
   const scale=(t.fit?Math.min:Math.max)(tw/(r%2?vh:vw),th/(r%2?vw:vh))*(i?remoteZoom:zoomValue);
   paint.save();paint.beginPath();paint.rect(x,y,tw,th);paint.clip();paint.fillRect(x,y,tw,th);
-  paint.translate(x+tw/2,y+th/2);paint.rotate(r*Math.PI/2);
+  paint.translate(x+tw/2,y+th/2);if(i?remoteMirror:mirrored())paint.scale(-1,1);paint.rotate(r*Math.PI/2);
   paint.drawImage(v,-vw*scale/2,-vh*scale/2,vw*scale,vh*scale);paint.restore();
  }
 }
@@ -2875,16 +2892,19 @@ function sendState(wide){
  if(role!=='guest')return;
  const names=cameras.map(c=>c.label.slice(0,80)),selected=cameras.findIndex(c=>c.deviceId===phoneStream?.getVideoTracks()[0]?.getSettings().deviceId);
  list('ph',names,selected);zoomLabel('ph',phoneZoom);el('phCam').disabled=changing;
- sendPacket({wide,turn:localTurn,z:phoneZoom,lens,changing,names,selected})
+ sendPacket({mirror:lens==='user'&&mirrorOn,wide,turn:localTurn,z:phoneZoom,lens,changing,names,selected})
 }
 function remoteMsg(text){
  try{
  const d=JSON.parse(text);
  if(role==='guest'&&phoneStream){
- if(d.key==='Zoom'&&Number.isFinite(d.v)){phoneZoom=clamp(d.v,1,4);syncPhone()}
+ if(d.key==='Mirror'&&typeof d.v==='boolean'&&lens==='user'){rememberMirror(d.v);syncPhone()}
+ else if(d.key==='Zoom'&&Number.isFinite(d.v)){phoneZoom=clamp(d.v,1,4);syncPhone()}
  else if(d.key==='Cam'&&Number.isInteger(d.v)&&cameras[d.v])switchLens(d.v);
  else if(['Lens','Wide','Tall','Turn'].includes(d.key))el('phone'+d.key).click();
  }else if(role==='host'&&Number.isFinite(d.z)&&Array.isArray(d.names)){
+ remoteMirror=d.lens==='user'&&d.mirror===true;
+ mirrorUI('rMirror',d.lens==='user'&&typeof d.mirror==='boolean',remoteMirror);
  remoteZoom=clamp(d.z,1,4);zoomLabel('r',remoteZoom);
  el('rLens').textContent=tr(d.changing?'切換中…':d.lens==='user'?'改用後鏡':'改用前鏡');
  el('rCam').disabled=el('rLens').disabled=!!d.changing;
