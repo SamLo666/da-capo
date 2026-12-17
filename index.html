@@ -136,17 +136,43 @@ body.deviceOn .row{margin-top:12px}
 @media(max-width:920px){.brand span{display:none}#sound{padding:9px 11px}}
 @media(max-width:560px){#sound span{display:none}#sound svg{display:block}#sound{padding:8px 10px}header .tray{gap:5px}.brand{font-size:21px}#meter{max-width:94%;gap:6px;padding:6px 8px;left:10px}#rail{width:60px}#takePeak{margin-left:0;padding-left:6px}#soundPanel{padding:16px}}
 @media(max-width:385px){.brand svg{display:none}#flip,#exit{padding:7px 5px}#sound{padding:7px}#meter svg{display:none}}
+#pair{width:min(490px,94vw);max-height:90dvh;overflow:auto;background:#152024;color:white;border:1px solid #36464a;border-radius:20px;padding:20px}
+#pair::backdrop{background:#03090bcc}
+#pair h2{font-size:22px;margin:0}
+#pair label{color:var(--mint);display:block;margin-top:16px;font-weight:600}
+#pair textarea{display:block;color:white;background:#0b1215;border:1px solid #546265;border-radius:10px;width:100%;padding:10px;margin-top:6px;font:16px monospace;resize:none}
+#pair button:not(#hidePair){width:100%;margin-top:9px}
+#join,#copyCode,#host,#guest{color:#122720;background:var(--mint)}
+#pairError,#disconnect{color:#ffb6a8}
+#pairMsg{color:#e5f2ef}
+#duoBtn{color:var(--mint)}
+#sideFeed{width:4px;height:4px;opacity:.02;pointer-events:none}
+#frame.dual{transform:none}
+#phoneScreen{width:94%;max-width:1100px;margin:auto;padding:14px 0;text-align:center}
+#phoneStage{position:relative;background:black;border-radius:18px;overflow:hidden;height:calc(100dvh - 250px);min-height:170px}
+#phoneState{color:var(--mint);font-size:18px}
+#phoneScreen header{margin-bottom:12px}
+#leavePhone{color:#ffb4aa}
+body.sending main{display:none}
+@media(max-width:1100px){.brand span{display:none}}
+@media(max-width:760px){#full{display:none}header .tray{gap:5px}header .tray button{padding:8px}}
+@media(max-width:560px){#flip svg{display:none}.brand svg{display:none}header .brand{font-size:19px}header .tray button,#sound,#flip,#exit,#duoBtn{padding:5px 7px;font-size:14px;min-height:44px}}
+@media(max-width:420px){body.deviceOn main header .brand{font-size:0}body.deviceOn main header .brand svg{display:block;width:24px}#sound{min-width:34px}body.deviceOn main header .tray{flex:1;justify-content:space-between}}
+@media(max-width:360px){body.deviceOn main header .brand{display:none}}
+
 </style>
 <main>
 <header>
 <div class="brand"><svg viewBox="0 0 32 32"><path d="M6 10a12 12 0 1 1-1 10M6 3v7h7M12 16v3m4-8v12m4-10v7" stroke-width="2.4"/></svg>Da Capo <span>練習回放</span></div>
 <div class="tray" style="width:auto">
+<button id="duoBtn">雙機位</button>
 <button id="sound" aria-label="音質設定" title="音質設定"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg><span>音質</span></button>
 <button id="flip" hidden><svg viewBox="0 0 24 24"><path d="M2 9V6h5l2-3h6l2 3h5v3m0 6v5H2v-5M8 11a4.5 4.5 0 0 1 8 0m0-3v3h-3m3 4a4.5 4.5 0 0 1-8 0m0 3v-3h3"/></svg>切換鏡頭</button>
 <button id="full"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>全螢幕</button>
 <button id="exit" hidden>結束練習</button>
 </div></header>
 <section id="stage">
+<video id="sideFeed" autoplay playsinline muted></video>
 <video id="live" muted playsinline autoplay></video>
 <canvas id="frame" hidden aria-hidden="true"></canvas>
 <video id="review" playsinline hidden></video>
@@ -185,6 +211,30 @@ body.deviceOn .row{margin-top:12px}
 <button id="nativeBtn" hidden>改用裝置相機錄影</button>
 <footer><span id="hint"></span><span>每段最多 5 分鐘。只暫存上一段，結束練習即清除。</span></footer>
 </main>
+<dialog id="pair" aria-labelledby="pairTitle">
+ <div class="soundLine"><h2 id="pairTitle">雙機位</h2><button id="hidePair">關閉</button></div>
+ <p id="pairMsg" role="status">兩台裝置連上同一個 Wi-Fi，在 Safari 開啟本頁。請只與自己的裝置交換配對碼。</p>
+ <div id="roles">
+ <button id="host">iPad · 建立配對</button>
+ <button id="guest">iPhone · 用作側鏡</button>
+ <p id="roleTip">請先在 iPad 啟用鏡頭與麥克風。iPhone 不用啟用主畫面的錄影功能。</p>
+ </div>
+ <div id="outBox" hidden><label id="outLabel" for="outCode"></label>
+ <textarea id="outCode" readonly rows="2" spellcheck="false"></textarea><button id="copyCode">複製配對碼</button></div>
+ <div id="inBox" hidden><label id="inLabel" for="inCode"></label>
+ <textarea id="inCode" placeholder="在這裡長按並貼上" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+ <button id="join"></button></div>
+ <p id="pairError" role="alert"></p>
+ <button hidden id="disconnect">中斷連線</button>
+</dialog>
+<section id="phoneScreen" hidden>
+ <header><div class="brand">Da Capo</div><button id="leavePhone">停止傳送</button></header>
+ <div id="phoneStage"><video id="phonePreview" muted autoplay playsinline></video></div>
+ <p id="phoneState" role="status"></p>
+ <p>側鏡只傳送畫面。請保持 Safari 在前景，不要鎖定螢幕。</p>
+ <button id="pairAgain">查看連線</button>
+</section>
+
 <dialog id="soundPanel" aria-labelledby="soundTitle">
  <div class="soundLine"><h2 id="soundTitle">演奏音質</h2><button id="dismiss">完成</button></div>
  <p id="deviceInfo">啟用麥克風後，可查看瀏覽器回報的收音設定。</p>
@@ -352,6 +402,7 @@ function finishPlayback(){
  else show('done');
 }
 function controls(){
+ peerUI();
  const visible=!!stream&&['ready','done','rec'].includes(mode);
  el('captureTools').hidden=!visible;
  document.body.classList.toggle('deviceOn',visible);
@@ -364,13 +415,14 @@ function controls(){
  el('resetZoom').textContent=zoomValue.toFixed(1)+'×';
  zoom.value=String(zoomValue);
  zoom.setAttribute('aria-valuetext',zoomValue.toFixed(1)+' 倍');
- frame.hidden=!visible||zoomValue===1;
+ frame.hidden=!visible||(!dual&&zoomValue===1);frame.classList.toggle('dual',dual);
 }
 // Keep the video visible underneath the canvas. Mirror only the selfie preview.
 function drawCrop(force=false){
  if(!stream||live.readyState<2||!paint)return;
  const w=live.videoWidth,h=live.videoHeight;
  if(!w||!h)return;
+ if(dual&&(!canvasTrack||cropDual)){drawBoth(w,h);return}
  if(!force&&previousFrame===live.currentTime)return;
  previousFrame=live.currentTime;
  if(!canvasTrack&&(frame.width!==w||frame.height!==h)){
@@ -396,6 +448,7 @@ function endCrop(){
  canvasTrack=null;
 }
 function captureSource(){
+ cropDual=dual;
  if(!supportsCrop)return stream;
  try{
   drawCrop(true);
@@ -405,7 +458,7 @@ function captureSource(){
   return new MediaStream([canvasTrack,stream.getAudioTracks()[0]]);
  }catch(error){
   endCrop();
-  if(zoomValue>1)throw error;
+  if(zoomValue>1||dual)throw error;
   return stream;
  }
 }
@@ -452,6 +505,7 @@ async function keepOn(){
 function show(m){
  mode=m; document.body.dataset.mode=m;
  controls();
+ if(role==='host'&&channel?.readyState==='open')channel.send(m==='rec'?'recording':'idle');
  const info=modes[m];el('status').textContent=info[0];primary.textContent=info[1];el('hint').textContent=info[2];
  primary.disabled=m==='open'||m==='finish';
  el('sound').disabled=!['ready','done','off'].includes(m);
@@ -484,6 +538,7 @@ function detach(){
  if(wake)wake.release().catch(()=>{});wake=null;
 }
 function closeAll(msg=''){
+ if(role)leave();
  ++sequence;clearTimeout(limit);release();
  if(rec&&rec.state!=='inactive')rec.stop();rec=null;
  detach();native.value='';micId='';mic.replaceChildren(new Option('系統預設',''));mic.title='';
@@ -492,6 +547,7 @@ function closeAll(msg=''){
  notice.textContent=msg;show('off');
 }
 function unavailable(message){
+ if(role)leave();
  detach();show(url?'done':'off');notice.textContent=message;nativeBtn.hidden=false;
 }
 async function connect(restore=null,wanted=micId,retrying=false){
@@ -530,6 +586,8 @@ async function connect(restore=null,wanted=micId,retrying=false){
  }
 }
 function record(){
+ if(role==='host'&&!dual){showPair();return}
+ if(dual&&(sidePaused||side.readyState<2||!side.videoWidth||side.srcObject?.getVideoTracks()[0]?.muted)){notice.textContent='側鏡尚未就緒，請打開 iPhone 的 Safari 或中斷配對。';return}
  if(!stream?.getAudioTracks().some(t=>t.readyState==='live')){resumeCapture(true);return}
  if(ctx?.state==='suspended')ctx.resume().catch(()=>{});
  takeMax=null;peak=clipped=0;
@@ -599,14 +657,14 @@ el('full').hidden=!document.fullscreenEnabled;
 el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice.textContent='請從 Safari 分享選單加入主畫面，使用獨立視窗。'}};
 document.onfullscreenchange=()=>{el('full').lastChild.textContent=document.fullscreenElement?'離開全螢幕':'全螢幕'};
 document.addEventListener('keydown',e=>{
- if(panel.open||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target===mic)return;
+ if(pair.open||role==='guest'||panel.open||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target===mic)return;
  if(e.code==='Space'||e.key===' '){e.preventDefault();if(!e.repeat)action()}
  if(e.code==='KeyR'&&!e.repeat&&!replay.disabled)play();
 });
 window.addEventListener('pagehide',()=>closeAll());
 const pad=n=>String(Math.floor(n)).padStart(2,'0');
 function draw(now){
- if(stream&&!live.hidden&&(canvasTrack||zoomValue>1))drawCrop();
+ if(stream&&!live.hidden&&(dual||canvasTrack||zoomValue>1))drawCrop();
  if(mode==='rec'||mode==='play'){
   const t=mode==='rec'?Math.max(0,(now-started)/1000):review.currentTime;
   el('clock').textContent=pad(t/60)+':'+pad(t%60);
@@ -628,6 +686,189 @@ function draw(now){
  }
  requestAnimationFrame(draw);
 }
+const pair=el('pair'),side=el('sideFeed'),duoBtn=el('duoBtn'),phonePreview=el('phonePreview');
+let sidePaused=false;
+let peer=null,role='',phoneStream=null,channel=null,phoneLock=null,dual=false,pairTimer,attempt=0,cropDual=false;
+function peerUI(){
+ duoBtn.disabled=!['off','ready','done'].includes(mode);
+ duoBtn.textContent=dual?'雙鏡 ✓':role?'配對中':'雙機位';
+ el('host').disabled=!stream||!supportsCrop;
+ el('guest').disabled=!!stream||!!url;
+ el('roleTip').textContent=stream?'iPhone 開啟同一網址，點「雙機位」，選「用作側鏡」。配對碼只限自己使用。':'iPad 請先啟用鏡頭與麥克風。iPhone 直接選「用作側鏡」，只會使用相機。';
+}
+function showPair(){peerUI();if(!pair.open)pair.showModal()}
+duoBtn.onclick=showPair;
+el('pairAgain').onclick=showPair;
+function hidePair(){if(role==='guest'&&!phoneStream)dropPair();pair.close()}
+el('hidePair').onclick=hidePair;pair.oncancel=e=>{e.preventDefault();hidePair()};
+el('outCode').onclick=()=>el('outCode').select();
+el('copyCode').onclick=async()=>{
+ const field=el('outCode');field.select();
+ try{await navigator.clipboard.writeText(field.value);el('copyCode').textContent='已複製，請在另一台貼上'}
+ catch{el('copyCode').textContent='請長按上方文字，全選並複製'}
+};
+function setMessage(msg){el('pairMsg').textContent=el('phoneState').textContent=msg}
+function dropPair(reason=''){
+ ++attempt;clearTimeout(pairTimer);
+ const last=role;role='';dual=false;sidePaused=false;
+ const old=peer;peer=null;channel=null;old?.close();
+ phoneStream?.getTracks().forEach(t=>t.stop());phoneStream=null;
+ phonePreview.srcObject=null;side.srcObject=null;
+ phoneLock?.release().catch(()=>{});phoneLock=null;
+ document.body.classList.remove('sending');el('phoneScreen').hidden=true;
+ el('roles').hidden=false;
+ for(const id of ['inBox','outBox','disconnect'])el(id).hidden=true;
+ el('inCode').value=el('outCode').value='';
+ el('join').disabled=false;el('pairError').textContent='';
+ el('copyCode').textContent='複製配對碼';
+ setMessage('兩台裝置連上同一個 Wi-Fi，保持 Safari 開啟。請只與自己的裝置交換配對碼。');
+ if(last==='host'&&mode==='rec'&&cropDual)stop();
+ frame.classList.remove('dual');controls();peerUI();
+ if(reason){el('pairError').textContent=reason;if(!pair.open)notice.textContent=reason}
+}
+function leave(){if(channel?.readyState==='open')channel.send('bye');dropPair();pair.close();notice.textContent=''}
+el('disconnect').onclick=el('leavePhone').onclick=leave;
+async function phoneAwake(){
+ if(!phoneStream||phoneLock||!navigator.wakeLock||document.hidden)return;
+ try{const l=await navigator.wakeLock.request('screen');if(!phoneStream){l.release();return}phoneLock=l;l.onrelease=()=>{if(phoneLock===l)phoneLock=null}}catch{}
+}
+document.addEventListener('visibilitychange',()=>{if(phoneStream&&channel?.readyState==='open')channel.send(document.hidden?'away':'back');if(!document.hidden&&phoneStream){phoneAwake();phonePreview.play().catch(()=>{})}});
+function bindChannel(c,p){
+ channel=c;
+ c.onmessage=e=>{
+  if(peer!==p)return;
+  if(role==='host'&&e.data==='away'){
+   sidePaused=true;if(mode==='rec')stop();
+   el('hint').textContent='側鏡暫停。請在 iPhone 重新打開 Safari。';
+  }else if(role==='host'&&e.data==='back'){
+   sidePaused=false;notice.textContent='';el('hint').textContent='iPhone 已回到前景，請確認側鏡畫面正常。';
+  }else if(e.data==='bye')dropPair('另一台裝置已結束連線。');
+  else if(role==='guest'&&e.data==='recording')setMessage('● iPad 正在錄影');
+  else if(role==='guest'&&e.data==='idle')setMessage('已連線 · 正在傳送側面畫面');
+ };
+ c.onopen=()=>{if(peer===p&&role==='guest'){clearTimeout(pairTimer);setMessage('已連線 · 正在傳送側面畫面');el('outBox').hidden=true;pair.close()}};
+ c.onclose=()=>{if(peer===p)dropPair('雙機位連線已中斷，請重新配對。')};
+}
+function watch(p){
+ clearTimeout(pairTimer);
+ pairTimer=setTimeout(()=>{if(peer===p&&!dual&&channel?.readyState!=='open')dropPair('未能連線。請用同一個非訪客 Wi-Fi，允許本機網絡存取，然後重新配對。')},30000);
+}
+function newPeer(){
+ const p=new RTCPeerConnection({iceServers:[]});peer=p;
+ p.onconnectionstatechange=()=>{
+  if(peer!==p)return;
+  if(['disconnected','failed','closed'].includes(p.connectionState))dropPair('側鏡已中斷，請重新配對。');
+ };
+ p.oniceconnectionstatechange=()=>{if(peer===p&&p.iceConnectionState==='failed')dropPair('Wi-Fi 無法直連，請確認兩台裝置可互相連線。')};
+ return p;
+}
+async function outputCode(p,description){
+ await p.setLocalDescription(description);
+ if(p.iceGatheringState!=='complete')await new Promise(resolve=>{
+  const done=()=>{clearTimeout(timer);p.removeEventListener('icegatheringstatechange',check);resolve()};
+  const check=()=>{if(p.iceGatheringState==='complete')done()};
+  const timer=setTimeout(done,6000);p.addEventListener('icegatheringstatechange',check);check();
+ });
+ if(peer!==p)return;
+ const d=p.localDescription;
+ if(!d.sdp.includes('a=candidate:'))throw Error('no candidates');
+ const prefix=d.type==='offer'?'DC1-':'DC2-';
+ el('outCode').value=prefix+btoa(d.sdp);
+ el('outLabel').textContent=role==='host'?'① 複製邀請碼到 iPhone':'② 複製回覆碼到 iPad';
+ el('outBox').hidden=false;
+}
+function readCode(type){
+ const raw=el('inCode').value.replace(/\s/g,'');
+ if(!raw.startsWith(type==='offer'?'DC1-':'DC2-')||raw.length>65000)throw Error('code');
+ const sdp=atob(raw.slice(4));
+ if(!sdp.startsWith('v=0')||!sdp.includes('m=video ')||sdp.includes('m=audio ')||!sdp.includes(type==='offer'?'a=recvonly':'a=sendonly'))throw Error('code');
+ return {type,sdp};
+}
+function startPair(which){
+ if(!window.RTCPeerConnection){el('pairError').textContent='瀏覽器不支援雙機位，請使用新版 Safari。';return false}
+ notice.textContent='';el('pairError').textContent='';role=which;
+ el('roles').hidden=true;el('disconnect').hidden=false;peerUI();return true;
+}
+function inputBox(){
+ el('inBox').hidden=false;
+ el('inLabel').textContent=role==='host'?'③ 在此貼上 iPhone 回覆碼':'① 貼上 iPad 邀請碼';
+ el('join').textContent=role==='host'?'連接側鏡':'開啟後鏡頭並產生回覆碼';
+}
+el('host').onclick=async()=>{
+ if(!startPair('host'))return;
+ const id=++attempt;
+ try{
+  const p=newPeer();setMessage('正在準備邀請碼…');
+  p.addTransceiver('video',{direction:'recvonly'});
+  bindChannel(p.createDataChannel('status'),p);
+  p.ontrack=e=>{
+   if(p!==peer||e.track.kind!=='video')return;
+   side.srcObject=new MediaStream([e.track]);side.muted=true;
+   e.track.onended=()=>{if(p===peer)dropPair('iPhone 側鏡已關閉。')};
+   side.onplaying=()=>{
+    if(peer!==p||dual||!side.videoWidth)return;
+    clearTimeout(pairTimer);dual=true;
+    setMessage('側鏡已連線。左邊是 iPad，右邊是 iPhone。只使用 iPad 的音訊。');
+    el('outBox').hidden=el('inBox').hidden=true;pair.close();controls();drawCrop(true);
+    el('hint').textContent='左邊是正面，右邊是側面。只錄製 iPad 選取的麥克風。';
+   };
+   side.play().catch(()=>{if(p===peer)el('pairError').textContent='未能播放側鏡，請確認兩台裝置的 Safari 都在前景。'});
+  };
+  await outputCode(p,await p.createOffer());
+  if(peer!==p)return;
+  setMessage('在 iPhone 選「用作側鏡」。兩台裝置可用通用剪貼板交換整段文字，不用手打。');inputBox();
+ }catch{if(id===attempt)dropPair('未能建立邀請碼，請檢查相機和本機網絡權限。')}
+};
+el('guest').onclick=()=>{
+ if(!startPair('guest'))return;
+ setMessage('只貼上自己 iPad 產生的邀請碼。配對後會即時傳送後鏡頭畫面，直到你停止傳送。');inputBox();
+};
+el('join').onclick=async()=>{
+ const isHost=role==='host',id=++attempt;
+ let remote;
+ try{remote=readCode(isHost?'answer':'offer')}catch{el('pairError').textContent='請貼上對方完整的'+(isHost?'回覆碼（DC2-）':'邀請碼（DC1-）');return}
+ el('pairError').textContent='';el('join').disabled=true;
+ try{
+  if(isHost){
+   const p=peer;setMessage('正在連接 iPhone…');await p.setRemoteDescription(remote);
+   if(peer!==p)return;
+   el('inBox').hidden=el('outBox').hidden=true;watch(p);return;
+  }
+  const cam=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}});
+  if(id!==attempt){cam.getTracks().forEach(t=>t.stop());return}
+  phoneStream=cam;phonePreview.srcObject=cam;phonePreview.muted=true;
+  el('phoneScreen').hidden=false;document.body.classList.add('sending');phoneAwake();
+  const p=newPeer();p.ondatachannel=e=>{if(peer===p)bindChannel(e.channel,p)};
+  cam.getVideoTracks()[0].onended=()=>{if(peer===p)dropPair('相機已停止，請重新配對。')};
+  el('inBox').hidden=true;setMessage('正在準備回覆碼，請保持畫面開啟…');
+  await phonePreview.play();if(peer!==p)return;
+  await p.setRemoteDescription(remote);
+  if(peer!==p)return;
+  p.addTrack(cam.getVideoTracks()[0],cam);
+  await outputCode(p,await p.createAnswer());
+  if(peer!==p)return;
+  setMessage('請把下方回覆碼貼回 iPad，然後在 iPad 按「連接側鏡」。');
+ }catch(e){if(id===attempt)dropPair(e.name==='NotAllowedError'?'請允許相機存取，再重新配對。':'配對未完成。請重新建立邀請碼並檢查本機網絡。')}
+};
+function drawBoth(w,h){
+ const sw=side.videoWidth,sh=side.videoHeight;
+ if(!sw||!sh||side.readyState<2||sidePaused)return;
+ if(!canvasTrack){
+  const height=2*Math.floor(Math.min(720,1920/(w/h+sw/sh))/2);
+  const width=2*Math.round(height*(w/h+sw/sh)/2);
+  if(frame.width!==width||frame.height!==height){frame.width=width;frame.height=height}
+ }
+ const W=frame.width,H=frame.height,split=Math.round(W*(w/h)/(w/h+sw/sh));
+ paint.fillStyle='#080d0f';paint.fillRect(0,0,W,H);
+ function put(v,x,space,z){
+  const vw=v.videoWidth,vh=v.videoHeight,scale=Math.min(space/vw,H/vh);
+  paint.drawImage(v,(vw-vw/z)/2,(vh-vh/z)/2,vw/z,vh/z,x+(space-vw*scale)/2,(H-vh*scale)/2,vw*scale,vh*scale);
+ }
+ put(live,0,split,zoomValue);put(side,split,W-split,1);
+ paint.fillStyle='#142027';paint.fillRect(split-1,0,2,H);
+}
+
+
 show('off');requestAnimationFrame(draw);
 </script>
 </html>
