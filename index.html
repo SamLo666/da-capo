@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1517">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Da Capo">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="icon" href="./icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob: mediastream:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>Da Capo · 練習回放</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#abf1d0;--sub:#a6b5b5;--line:#344043}
+body{font:16px/1.5 system-ui,"Microsoft JhengHei",sans-serif;margin:0;background:#0f1517;color:#f6f9f8}
+main{margin:auto;width:min(1120px,94%);padding:2.5vh 0}
+header,.row,.trio,.brand,.tray,.meta,.meter{display:flex;align-items:center;gap:12px}
+header,.row,.meta{justify-content:space-between}
+header{margin-bottom:2.3vh}.brand{font:bold italic 30px Georgia,serif;letter-spacing:-1px}
+.brand span{font:500 15px system-ui;letter-spacing:2px;color:var(--sub);border-left:1px solid var(--line);padding-left:16px;margin-left:5px}
+button,a{font:inherit;font-weight:550;font-size:15px;background:#1d2629;border:1px solid var(--line);border-radius:12px;color:inherit;padding:11px 17px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:9px;justify-content:center;white-space:nowrap}
+button:hover,a:hover{filter:brightness(1.17)}button:disabled,a:not([href]){opacity:.4;cursor:default;pointer-events:none}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.brand svg{color:var(--mint);width:38px;height:38px}
+#stage{height:min(62vh,630px);min-height:280px;position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--line);background:#06090a;isolation:isolate}
+video,#cover{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+#cover{display:grid;place-content:center;justify-items:center;background:radial-gradient(ellipse at center,#213636,#131e21 77%);text-align:center;padding:15px}
+#cover:before,#cover:after{content:"";position:absolute;inset:14% 7%;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat;background-size:100% 1px;z-index:0;opacity:.4}
+#cover:after{background-size:1px 100%}
+#cover>*{position:relative;z-index:1}
+#wave{width:min(360px,70vw);height:78px;stroke:var(--mint);stroke-width:4;opacity:.94;margin-bottom:16px}
+h1{font-size:clamp(22px,3vw,34px);margin:0;letter-spacing:1px}
+p{color:var(--sub);margin:8px 0;font-size:15px}
+.meta{position:absolute;inset:18px 18px auto;pointer-events:none}
+.badge,#clock,.meter{padding:7px 14px;border-radius:9px;background:#080e11cc;font-size:16px}
+.badge{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:2px}
+.badge:before,#primary:before{content:"";display:inline-block;background:currentColor;width:10px;height:10px;border-radius:50%}
+#clock{font:600 22px ui-monospace,Consolas,monospace}
+body[data-mode=rec] .badge{background:#be3045;color:white}
+body[data-mode=play] .badge{background:var(--mint);color:#142823}
+body[data-mode=rec] #stage{border-color:#ff7182}
+.meter{position:absolute;left:18px;bottom:18px;font:13px Consolas,monospace}
+#rail{width:115px;background:#3b4343;height:8px;border-radius:2px;overflow:hidden}
+#bar{height:100%;background:var(--mint);width:0}#db{min-width:68px}
+#progress{position:absolute;bottom:0;height:5px;background:var(--mint);width:0}
+#notice{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);text-align:center;background:#482922;color:#ffe3c7;padding:10px 16px;font-size:15px;border-radius:10px;width:max-content;max-width:94%}
+#notice:empty,[hidden]{display:none!important}
+.row{margin:22px 0 18px;flex-wrap:wrap}
+#primary{min-width:244px;background:var(--mint);color:#10201b;border:none;font-size:20px;padding:16px 24px;border-radius:14px;font-weight:700;gap:13px}
+#primary:before{width:15px;height:15px}
+body[data-mode=rec] #primary{background:#ff8795;color:#290809}
+body[data-mode=rec] #primary:before{border-radius:2px}
+.tray{gap:8px}.trio{gap:20px}.sub{font-size:14px;color:var(--sub)}
+kbd{border:1px solid #485458;color:#dae4e1;border-bottom-width:3px;background:#222c2f;border-radius:6px;padding:4px 10px;font:14px system-ui}
+footer{border-top:1px solid var(--line);padding:14px 0;color:var(--sub);font-size:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:900px){.row{justify-content:center;gap:16px}.trio{flex-direction:column;gap:12px}.tray{width:100%;justify-content:center}#stage{height:53vh}.brand span{display:none}header button,.tray>*{padding:10px;font-size:14px}.tray{gap:6px}.meta{inset:10px 10px auto}.badge,#clock{font-size:15px}footer{justify-content:center;text-align:center}.brand{font-size:24px;gap:6px}.brand svg{width:30px}#cover p{font-size:13px}}
+@media(max-width:440px){.tray svg{display:none}header button svg{display:none}}
+html{-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{width:min(1250px,94%);padding:clamp(10px,2vh,22px) 0}
+button,a{touch-action:manipulation;min-height:48px;-webkit-user-select:none;user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active,a:active{transform:scale(.97)}
+#stage{height:calc(100vh - 260px);height:calc(100dvh - 260px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:290px}
+#live.selfie{transform:scaleX(-1)}
+#primary{min-height:72px;min-width:278px;font-size:22px}
+#cover p{font-size:16px;max-width:25em;text-wrap:balance}
+#wave{width:min(390px,76vw)}
+#tapPlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--mint);color:#17231f;font-size:20px;padding:17px 30px}
+#notice{z-index:3;bottom:16px;text-wrap:balance}
+.tray{width:auto}.trio{flex-direction:row}.row{justify-content:space-between;margin:18px 0;gap:12px}
+#nativeBtn{margin:12px auto 0}#nativeBtn:not([hidden]){display:flex}
+#hint{flex:1}footer{padding:12px 0 0;text-wrap:balance}
+@media(max-width:1050px),(pointer:coarse){.sub{display:none}#primary{min-width:230px}.tray>*{padding:12px 15px;font-size:16px}.tray svg{display:block}header .tray>*{font-size:15px;padding:10px 14px}.brand span{display:none}}
+@media(max-width:900px){.brand{font-size:28px}.meta{inset:15px 15px auto}.badge,#clock{font-size:18px}footer{justify-content:space-between;text-align:left}footer span{max-width:49%}}
+@media(max-width:680px){
+ #stage{height:calc(100vh - 308px);height:calc(100dvh - 308px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:255px}
+ header{gap:6px;margin-bottom:12px}.brand{font-size:23px;gap:4px}.brand svg{width:26px}
+ #full{display:none}.tray,.row{gap:8px}.row{margin:13px 0}
+ .trio,.row .tray,#primary{width:100%}#primary{min-height:62px;font-size:20px}
+ .row .tray>*{flex:1;font-size:15px;padding:10px 4px;gap:5px}header .tray>*{font-size:14px;padding:8px}
+ footer{display:block;text-align:center;line-height:1.65;padding-top:8px}footer span{display:block;max-width:none}
+ #cover p{font-size:15px}#wave{height:55px;margin-bottom:8px}.badge,#clock{font-size:15px}.meta{inset:10px 10px auto}
+}
+@media(max-width:480px){.tray svg{display:none}#cover p{max-width:18em}}
+@media(orientation:landscape) and (max-height:560px){
+ main{padding:8px 0}header{margin-bottom:6px}.brand{font-size:22px}.brand span,.sub{display:none}
+ header .tray>*{min-height:38px;padding:4px 9px}#stage{min-height:165px;height:calc(100dvh - 136px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ .row{margin:8px 0;flex-wrap:nowrap}#primary{min-width:162px;min-height:50px;padding:8px;font-size:17px}
+ .row .tray>*{font-size:14px;padding:8px}.trio,.row .tray{width:auto}.tray svg{display:none}#wave{height:36px;margin:0}#cover p{margin:2px}#cover h1{font-size:23px}#cover{padding:0}
+}
+</style>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 32 32"><path d="M6 10a12 12 0 1 1-1 10M6 3v7h7M12 16v3m4-8v12m4-10v7" stroke-width="2.4"/></svg>Da Capo <span>練習回放</span></div>
+<div class="tray" style="width:auto">
+<button id="flip" hidden><svg viewBox="0 0 24 24"><path d="M2 9V6h5l2-3h6l2 3h5v3m0 6v5H2v-5M8 11a4.5 4.5 0 0 1 8 0m0-3v3h-3m3 4a4.5 4.5 0 0 1-8 0m0 3v-3h3"/></svg>切換鏡頭</button>
+<button id="full"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>全螢幕</button>
+<button id="exit" hidden>結束練習</button>
+</div></header>
+<section id="stage">
+<video id="live" muted playsinline autoplay></video>
+<video id="review" playsinline hidden></video>
+<div id="cover">
+<svg id="wave" viewBox="0 0 360 80" aria-hidden="true"></svg>
+<h1>錄一段，聽聽自己。</h1>
+<p>啟用鏡頭後，輕觸一下開始錄影，再觸一下即時回放。</p>
+</div>
+<div class="meta"><span id="status" class="badge" role="status">未啟用</span><span id="clock">00:00</span></div>
+<div class="meter" id="meter" hidden><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></svg><div id="rail"><div id="bar"></div></div><span id="db"></span></div>
+<div id="progress"></div><div id="notice" role="alert"></div>
+<button id="tapPlay" hidden>輕觸播放</button>
+</section>
+<div class="row">
+<div class="trio"><button id="primary">啟用鏡頭與麥克風</button><span class="sub"><kbd>空白鍵</kbd>　或 USB 腳踏</span></div>
+<div class="tray">
+<button id="replay" disabled><svg viewBox="0 0 24 24"><path d="M4 9a9 9 0 1 1 0 7M4 3v6h6"/></svg>重播</button>
+<button id="speed" title="切換回放速度">1× 原速</button>
+<a id="save" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>儲存影片</a>
+</div></div>
+<input type="file" accept="video/*" capture="user" id="native" hidden>
+<button id="nativeBtn" hidden>改用裝置相機錄影</button>
+<footer><span id="hint"></span><span>每段最多 5 分鐘。只暫存上一段，結束練習即清除。</span></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const live=el('live'),review=el('review'),primary=el('primary'),save=el('save'),replay=el('replay'),speed=el('speed'),notice=el('notice');
+el('wave').innerHTML=[2,3,2,5,7,3,10,16,7,18,32,15,6,13,8,4,3,11,24,37,29,13,21,10,6,8,14,21,9,12,6,3,6,3,2,2].map((h,i)=>'<path d="M'+(5+i*10)+' '+(40-h)+'v'+2*h+'"/>').join('');
+let mode='off',stream,rec,url,started=0,duration=0,limit,rate=1,ctx,analyser,samples,sequence=0,last=-1000,playId=0,peak=0,clipped=0;
+const modes={
+off:['未啟用','啟用鏡頭與麥克風','影片只在本機處理，不會自動上傳。'],
+open:['連接中','等候授權…','請在瀏覽器中允許使用鏡頭和麥克風。'],
+ready:['準備就緒','開始錄影','預覽中，尚未錄影。先試奏最響的一句，留意輸入音量。'],
+rec:['錄影中','停止並回放','請保持畫面開啟。輕觸「停止並回放」即可聆聽。'],
+finish:['準備回放','處理中…','正在讀取剛才的片段。'],
+play:['回放中','錄下一段','輕觸「錄下一段」會中止回放，立即開始新一段。'],
+done:['回放結束','錄下一段','可重播、調整速度，或儲存剛才的演奏。']
+};
+const flip=el('flip'),tapPlay=el('tapPlay'),native=el('native'),nativeBtn=el('nativeBtn');
+let facing='user',file=null,wake=null;
+async function keepOn(){
+ if(!navigator.wakeLock||wake||document.hidden||!stream)return;
+ try{const lock=await navigator.wakeLock.request('screen');if(!stream){lock.release();return}wake=lock;lock.onrelease=()=>{if(wake===lock)wake=null}}catch{}
+}
+function show(m){
+ mode=m; document.body.dataset.mode=m;
+ const info=modes[m];el('status').textContent=info[0];primary.textContent=info[1];el('hint').textContent=info[2];
+ primary.disabled=m==='open'||m==='finish';
+ tapPlay.hidden=true;flip.hidden=!stream||!['ready','done'].includes(m);
+ nativeBtn.hidden=true;
+ el('exit').hidden=m==='off';el('cover').hidden=!(m==='off'||m==='open');
+ review.hidden=m!=='play';live.hidden=!review.hidden;
+ if(stream&&!live.hidden&&live.paused)live.play().catch(()=>{});
+ if(!stream&&url&&m==='done'){review.hidden=false;live.hidden=true}
+ el('meter').hidden=!analyser||!['ready','rec','done'].includes(m);
+ replay.disabled=!url||!['ready','done','play'].includes(m);
+ if(url&&!replay.disabled){save.href=url;save.removeAttribute('aria-disabled')}
+ else{save.removeAttribute('href');save.setAttribute('aria-disabled','true')}
+ el('progress').style.width='0';el('clock').textContent='00:00';
+}
+function release(){
+ ++playId; review.pause();review.removeAttribute('src');review.load();
+ if(url)URL.revokeObjectURL(url);url=null;file=null;
+}
+function detach(){
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;live.srcObject=null;
+ if(ctx)ctx.close().catch(()=>{});ctx=analyser=samples=null;peak=clipped=0;
+ if(wake)wake.release().catch(()=>{});wake=null;
+}
+function closeAll(msg=''){
+ ++sequence;clearTimeout(limit);release();
+ if(rec&&rec.state!=='inactive')rec.stop();rec=null;
+ detach();native.value='';
+ notice.textContent=msg;show('off');
+}
+function unavailable(message){
+ detach();show(url?'done':'off');notice.textContent=message;nativeBtn.hidden=false;
+}
+async function connect(restore=null){
+ detach();
+ const seq=++sequence;notice.textContent='';show('open');
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return unavailable('請用 Safari 直接開啟網址，或改用裝置相機。');
+ try{
+  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:restore?{exact:facing}:{ideal:facing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  if(sequence!==seq){s.getTracks().forEach(t=>t.stop());return}
+  stream=s;live.srcObject=s;live.muted=true;
+  facing=s.getVideoTracks()[0].getSettings?.().facingMode||facing;
+  live.classList.toggle('selfie',facing==='user');
+  s.getTracks().forEach(t=>t.onended=()=>{if(seq===sequence){if(mode==='rec')stop();detach();if(mode!=='finish'&&mode!=='play')unavailable('相機中斷，請重新啟用。')}});
+  await live.play();if(sequence!==seq)return;
+  try{
+   ctx=new AudioContext();ctx.resume().catch(()=>{});analyser=ctx.createAnalyser();analyser.fftSize=2048;
+   samples=new Float32Array(analyser.fftSize);ctx.createMediaStreamSource(s).connect(analyser);
+  }catch{analyser=null}
+  show('ready');keepOn();
+ }catch(e){
+  if(seq!==sequence)return;
+  if(restore&&e.name!=='NotAllowedError'){facing=restore;await connect();if(mode==='ready')notice.textContent='未找到另一個鏡頭，已切回原來的鏡頭。';return}
+  unavailable(e.name==='NotAllowedError'?'請在 Safari 的網站設定允許相機及麥克風，再重新啟用。':'無法開啟相機或麥克風。請關閉佔用相機的程式，再試一次。')
+ }
+}
+function record(){
+ notice.textContent='';const seq=sequence;const chunks=[];let failed=false;
+ try{
+  const type=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported?.(t)&&review.canPlayType(t));
+  let r;
+  try{r=new MediaRecorder(stream,{...(type?{mimeType:type}:{}),videoBitsPerSecond:3200000,audioBitsPerSecond:160000})}catch{r=new MediaRecorder(stream)}
+  rec=r;r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  r.onerror=()=>{failed=true};
+  r.onstop=()=>{
+   if(seq!==sequence||rec!==r)return;
+   clearTimeout(limit);rec=null;
+   if(failed||!chunks.length){notice.textContent='未能錄製，請再試一次。';show(url?'done':'ready');return}
+   const mime=(chunks[0].type||r.mimeType||type||'video/mp4').split(';')[0];
+   const name='DaCapo-'+new Date().toISOString().replace(/[:.]/g,'-')+(mime.includes('mp4')?'.mp4':'.webm');
+   present(new File(chunks,name,{type:mime}));
+  };
+  ++playId;review.pause();r.start(1000);started=performance.now();show('rec');limit=setTimeout(stop,300000);
+ }catch{show(url?'done':'ready');notice.textContent='錄影失敗，請重試或改用裝置相機。';nativeBtn.hidden=false}
+}
+function present(f){release();file=f;url=URL.createObjectURL(f);save.download=f.name;play()}
+function stop(){
+ if(mode!=='rec')return;
+ clearTimeout(limit);duration=(performance.now()-started)/1000;show('finish');
+ if(rec.state!=='inactive')rec.stop();
+}
+async function play(){
+ if(!url)return;const id=++playId;notice.textContent='';show('play');
+ review.src=url;review.defaultPlaybackRate=rate;review.playbackRate=rate;review.preservesPitch=true;
+ try{await review.play()}catch(e){if(id===playId){show('done');tapPlay.hidden=false;el('status').textContent='待播放';notice.textContent=e.name==='NotAllowedError'?'':'請輕觸播放，或儲存影片後開啟。'}}
+}
+review.onended=()=>{if(mode==='play')show('done')};
+review.onerror=()=>{if(mode==='play'&&review.hasAttribute('src')){show('done');notice.textContent='影片無法播放，請重新錄影或下載查看。'}};
+function action(){
+ const now=performance.now();if(now-last<320||primary.disabled)return;last=now;
+ if(!tapPlay.hidden){play();return}
+ if(!stream&&url){native.click();return}
+ if(mode==='off')connect();else if(mode==='rec')stop();else record();
+}
+primary.onclick=action;replay.onclick=play;
+tapPlay.onclick=play;
+flip.onclick=()=>{const old=facing;facing=old==='user'?'environment':'user';connect(old)};
+nativeBtn.onclick=()=>native.click();
+native.onchange=()=>{const f=native.files[0];if(f){++sequence;detach();duration=0;present(f);native.value=''}};
+save.onclick=async e=>{
+ if(!file||!navigator.share||!navigator.canShare?.({files:[file]}))return;
+ e.preventDefault();const f=file;
+ try{await navigator.share({files:[f]})}catch(error){
+  if(error.name!=='AbortError'&&file===f){const link=document.createElement('a');link.href=url;link.download=f.name;document.body.append(link);link.click();link.remove()}
+ }
+};
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){if(mode==='rec')stop();return}
+ keepOn();if(stream&&live.paused&&!live.hidden)live.play().catch(()=>{});
+ if(mode==='play'&&review.paused&&!review.ended){tapPlay.hidden=false;el('status').textContent='待播放'}
+});
+el('exit').onclick=()=>{if(confirm('結束練習會關閉鏡頭及麥克風，並清除未儲存的片段。確定結束？'))closeAll()};
+speed.onclick=()=>{rate=rate===1?.75:rate===.75?.5:1;speed.textContent=rate===1?'1× 原速':rate+'× 慢速';review.playbackRate=rate};
+el('full').hidden=!document.fullscreenEnabled;
+el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice.textContent='請從 Safari 分享選單加入主畫面，使用獨立視窗。'}};
+document.onfullscreenchange=()=>{el('full').lastChild.textContent=document.fullscreenElement?'離開全螢幕':'全螢幕'};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+ if(e.code==='Space'||e.key===' '){e.preventDefault();if(!e.repeat)action()}
+ if(e.code==='KeyR'&&!e.repeat&&!replay.disabled)play();
+});
+window.addEventListener('pagehide',()=>closeAll());
+const pad=n=>String(Math.floor(n)).padStart(2,'0');
+function draw(now){
+ if(mode==='rec'||mode==='play'){
+  const t=mode==='rec'?Math.max(0,(now-started)/1000):review.currentTime;
+  el('clock').textContent=pad(t/60)+':'+pad(t%60);
+  if(mode==='play')el('progress').style.width=Math.min(100,t*100/Math.max(.01,Number.isFinite(review.duration)?review.duration:duration))+'%';
+ }
+ if(analyser&&!el('meter').hidden){
+  analyser.getFloatTimeDomainData(samples);peak*=.94;
+  for(const x of samples)peak=Math.max(peak,Math.abs(x));
+  if(peak>=.98)clipped=now+900;
+  const db=Math.round(20*Math.log10(peak));
+  el('bar').style.width=Math.max(0,Math.min(100,(60+db)*100/60))+'%';
+  el('bar').style.background=now<clipped?'#ff6575':db>-6?'#ffcc75':'var(--mint)';
+  el('db').textContent=now<clipped?'接近過載':(db<-60?'—':db)+' dBFS';
+ }
+ requestAnimationFrame(draw);
+}
+show('off');requestAnimationFrame(draw);
+</script>
+</html>
