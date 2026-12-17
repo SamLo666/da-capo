@@ -89,6 +89,33 @@ button:active,a:active{transform:scale(.97)}
  .row{margin:8px 0;flex-wrap:nowrap}#primary{min-width:162px;min-height:50px;padding:8px;font-size:17px}
  .row .tray>*{font-size:14px;padding:8px}.trio,.row .tray{width:auto}.tray svg{display:none}#wave{height:36px;margin:0}#cover p{margin:2px}#cover h1{font-size:23px}#cover{padding:0}
 }
+#frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#06090a;pointer-events:none}
+#frame.selfie{transform:scaleX(-1)}
+#captureTools,.inputGroup,.zoomGroup{display:flex;align-items:center;gap:10px;min-width:0}
+#captureTools{justify-content:space-between;margin:12px 0 0;gap:24px}
+.inputGroup{flex:1}.zoomGroup{flex:1;max-width:500px}
+#captureTools label{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#d5e5e1;font-size:15px}
+#captureTools label svg{color:var(--mint)}
+#mic{flex:1;min-width:0;max-width:100%;text-overflow:ellipsis;white-space:nowrap;height:46px;font:16px system-ui;color:#f6f9f8;border:1px solid var(--line);border-radius:11px;padding:0 34px 0 12px;appearance:none;-webkit-appearance:none;background:#1d2629 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23bdd2d1' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center}
+#mic:disabled{opacity:.62}
+#captureTools button{min-height:46px;min-width:46px;padding:0;border-radius:11px}
+#zoom{min-width:0;flex:1;width:100%;height:44px;accent-color:var(--mint);margin:0;cursor:pointer;touch-action:pan-y}
+#captureTools #resetZoom{min-width:66px;color:var(--mint);font-variant-numeric:tabular-nums;font-weight:650;font-size:16px}
+body.deviceOn #stage{height:calc(100vh - 318px);height:calc(100dvh - 318px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:200px}
+body.deviceOn .row{margin-top:12px}
+@media(max-width:940px){#captureTools{gap:16px}.inputGroup,.zoomGroup{gap:6px}#captureTools label span{display:none}}
+@media(max-width:680px){
+ #captureTools{flex-direction:column;gap:6px;margin-top:8px}
+ .inputGroup,.zoomGroup{width:100%;max-width:none}
+ body.deviceOn #stage{height:calc(100vh - 403px);height:calc(100dvh - 403px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ body.deviceOn .row{margin-top:8px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #captureTools{flex-direction:row;gap:10px;margin-top:5px}
+ #captureTools label{display:none}
+ body.deviceOn #stage{height:calc(100dvh - 191px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:135px}
+ body.deviceOn .row{margin-top:5px}
+}
 </style>
 <main>
 <header>
@@ -100,6 +127,7 @@ button:active,a:active{transform:scale(.97)}
 </div></header>
 <section id="stage">
 <video id="live" muted playsinline autoplay></video>
+<canvas id="frame" hidden aria-hidden="true"></canvas>
 <video id="review" playsinline hidden></video>
 <div id="cover">
 <svg id="wave" viewBox="0 0 360 80" aria-hidden="true"></svg>
@@ -110,6 +138,20 @@ button:active,a:active{transform:scale(.97)}
 <div class="meter" id="meter" hidden><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></svg><div id="rail"><div id="bar"></div></div><span id="db"></span></div>
 <div id="progress"></div><div id="notice" role="alert"></div>
 <button id="tapPlay" hidden>輕觸播放</button>
+</section>
+<section id="captureTools" hidden aria-label="錄影設定">
+ <div class="inputGroup">
+  <label for="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></svg><span>麥克風</span></label>
+  <select id="mic" aria-label="麥克風輸入來源"><option value="">系統預設</option></select>
+  <button id="refresh" aria-label="重新搜尋麥克風" title="重新搜尋麥克風"><svg viewBox="0 0 24 24"><path d="M20 9a8.5 8.5 0 0 0-14-3L3 9m0-6v6h6M4 15a8.5 8.5 0 0 0 14 3l3-3m0 6v-6h-6"/></svg></button>
+ </div>
+ <div class="zoomGroup">
+  <label for="zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>縮放</span></label>
+  <button id="minus" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <input type="range" id="zoom" aria-label="鏡頭數碼縮放" min="1" max="4" step="0.1" value="1">
+  <button id="plus" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+  <button id="resetZoom" aria-label="還原至 1 倍" title="輕觸還原至 1 倍">1.0×</button>
+ </div>
 </section>
 <div class="row">
 <div class="trio"><button id="primary">啟用鏡頭與麥克風</button><span class="sub"><kbd>空白鍵</kbd>　或 USB 腳踏</span></div>
@@ -139,12 +181,111 @@ done:['回放結束','錄下一段','可重播、調整速度，或儲存剛才�
 };
 const flip=el('flip'),tapPlay=el('tapPlay'),native=el('native'),nativeBtn=el('nativeBtn');
 let facing='user',file=null,wake=null;
+const mic=el('mic'),refresh=el('refresh'),frame=el('frame'),zoom=el('zoom');
+const paint=frame.getContext('2d',{alpha:false});
+const supportsCrop=!!paint&&typeof frame.captureStream==='function';
+let micId='',deviceRequest=0,zoomValue=1,canvasTrack=null,previousFrame=-1;
+let frontZoom=1,rearZoom=1,refreshTimer;
+function controls(){
+ const visible=!!stream&&['ready','done','rec'].includes(mode);
+ el('captureTools').hidden=!visible;
+ document.body.classList.toggle('deviceOn',visible);
+ mic.disabled=refresh.disabled=!visible||mode==='rec';
+ const locked=!supportsCrop||!visible||(mode==='rec'&&!canvasTrack);
+ zoom.disabled=locked;
+ el('minus').disabled=locked||zoomValue<=1;
+ el('plus').disabled=locked||zoomValue>=4;
+ el('resetZoom').disabled=locked;
+ el('resetZoom').textContent=zoomValue.toFixed(1)+'×';
+ zoom.value=String(zoomValue);
+ zoom.setAttribute('aria-valuetext',zoomValue.toFixed(1)+' 倍');
+ frame.hidden=!visible||zoomValue===1;
+}
+// Keep the video visible underneath the canvas. Mirror only the selfie preview.
+function drawCrop(force=false){
+ if(!stream||live.readyState<2||!paint)return;
+ const w=live.videoWidth,h=live.videoHeight;
+ if(!w||!h)return;
+ if(!force&&previousFrame===live.currentTime)return;
+ previousFrame=live.currentTime;
+ if(!canvasTrack&&(frame.width!==w||frame.height!==h)){
+  frame.width=w;frame.height=h;
+ }
+ const scale=Math.min(w/frame.width,h/frame.height)/zoomValue;
+ const sw=frame.width*scale,sh=frame.height*scale;
+ paint.drawImage(live,(w-sw)/2,(h-sh)/2,sw,sh,0,0,frame.width,frame.height);
+}
+function setZoom(value){
+ zoomValue=supportsCrop?Math.max(1,Math.min(4,Math.round(value*10)/10)):1;
+ if(facing==='user')frontZoom=zoomValue;else rearZoom=zoomValue;
+ if(zoomValue>1||canvasTrack)drawCrop(true);
+ controls();
+}
+zoom.oninput=()=>setZoom(Number(zoom.value));
+el('minus').onclick=()=>setZoom(zoomValue-.1);
+el('plus').onclick=()=>setZoom(zoomValue+.1);
+el('resetZoom').onclick=()=>setZoom(1);
+live.onresize=()=>{if(zoomValue>1||canvasTrack)drawCrop(true)};
+function endCrop(){
+ if(canvasTrack)canvasTrack.stop();
+ canvasTrack=null;
+}
+function captureSource(){
+ if(!supportsCrop)return stream;
+ try{
+  drawCrop(true);
+  canvasTrack=frame.captureStream(30).getVideoTracks()[0];
+  if(!canvasTrack||canvasTrack.readyState!=='live')throw Error('No canvas track');
+  drawCrop(true);
+  return new MediaStream([canvasTrack,stream.getAudioTracks()[0]]);
+ }catch(error){
+  endCrop();
+  if(zoomValue>1)throw error;
+  return stream;
+ }
+}
+async function listMics(manual=false){
+ if(!stream)return;
+ const request=++deviceRequest;
+ const track=stream.getAudioTracks()[0];
+ const current=track.getSettings?.().deviceId;
+ let inputs=[];
+ try{
+  const items=await navigator.mediaDevices.enumerateDevices();
+  inputs=items.filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default');
+ }catch{}
+ if(request!==deviceRequest||!stream||track!==stream.getAudioTracks()[0])return;
+ const deviceName=track.label||'麥克風';
+ const defaults=micId?'系統預設':'系統預設 · '+deviceName;
+ mic.replaceChildren(new Option(defaults,''));
+ inputs.forEach((d,i)=>mic.add(new Option(d.label||'麥克風 '+(i+1),d.deviceId)));
+ if(micId&&!inputs.some(d=>d.deviceId===micId)){
+  if(current&&current!==micId){
+   micId='';mic.options[0].textContent='系統預設 · '+deviceName;
+   notice.textContent='原麥克風已中斷，現正使用 '+deviceName+'。';
+  }else mic.add(new Option(deviceName,micId));
+ }
+ mic.value=micId;mic.title='目前輸入：'+deviceName;
+ if(manual){
+  el('hint').textContent=inputs.length>1?'已更新清單，目前輸入為 '+deviceName+'。':'目前只偵測到一個來源。若已接駁外置麥克風，請確認系統輸入設定後重試。';
+ }
+}
+refresh.onclick=()=>{refresh.blur();listMics(true)};
+mic.onchange=()=>{
+ const choice=mic.value;mic.blur();
+ if(choice!==micId&&mode!=='rec')connect(null,choice);
+};
+navigator.mediaDevices?.addEventListener?.('devicechange',()=>{
+ clearTimeout(refreshTimer);
+ refreshTimer=setTimeout(()=>listMics(),350);
+});
 async function keepOn(){
  if(!navigator.wakeLock||wake||document.hidden||!stream)return;
  try{const lock=await navigator.wakeLock.request('screen');if(!stream){lock.release();return}wake=lock;lock.onrelease=()=>{if(wake===lock)wake=null}}catch{}
 }
 function show(m){
  mode=m; document.body.dataset.mode=m;
+ controls();
  const info=modes[m];el('status').textContent=info[0];primary.textContent=info[1];el('hint').textContent=info[2];
  primary.disabled=m==='open'||m==='finish';
  tapPlay.hidden=true;flip.hidden=!stream||!['ready','done'].includes(m);
@@ -164,6 +305,7 @@ function release(){
  if(url)URL.revokeObjectURL(url);url=null;file=null;
 }
 function detach(){
+ ++deviceRequest;endCrop();previousFrame=-1;frame.width=2;frame.height=2;
  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;live.srcObject=null;
  if(ctx)ctx.close().catch(()=>{});ctx=analyser=samples=null;peak=clipped=0;
  if(wake)wake.release().catch(()=>{});wake=null;
@@ -171,32 +313,56 @@ function detach(){
 function closeAll(msg=''){
  ++sequence;clearTimeout(limit);release();
  if(rec&&rec.state!=='inactive')rec.stop();rec=null;
- detach();native.value='';
+ detach();native.value='';micId='';mic.replaceChildren(new Option('系統預設',''));mic.title='';
+ frontZoom=rearZoom=zoomValue=1;
  notice.textContent=msg;show('off');
 }
 function unavailable(message){
  detach();show(url?'done':'off');notice.textContent=message;nativeBtn.hidden=false;
 }
-async function connect(restore=null){
+async function connect(restore=null,wanted=micId,retrying=false){
  detach();
  const seq=++sequence;notice.textContent='';show('open');
+ const previousMic=micId;
+ if(wanted!==micId){el('status').textContent='切換輸入';el('hint').textContent='正在連接麥克風…'}
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return unavailable('請用 Safari 直接開啟網址，或改用裝置相機。');
  try{
-  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:restore?{exact:facing}:{ideal:facing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const audio={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
+  if(wanted)audio.deviceId={exact:wanted};
+  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:restore?{exact:facing}:{ideal:facing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio});
   if(sequence!==seq){s.getTracks().forEach(t=>t.stop());return}
+  const actual=s.getAudioTracks()[0]?.getSettings?.().deviceId;
+  if(wanted&&actual&&actual!==wanted){s.getTracks().forEach(t=>t.stop());throw Error('Different microphone')}
   stream=s;live.srcObject=s;live.muted=true;
   facing=s.getVideoTracks()[0].getSettings?.().facingMode||facing;
   live.classList.toggle('selfie',facing==='user');
-  s.getTracks().forEach(t=>t.onended=()=>{if(seq===sequence){if(mode==='rec')stop();detach();if(mode!=='finish'&&mode!=='play')unavailable('相機中斷，請重新啟用。')}});
+  frame.classList.toggle('selfie',facing==='user');
+  s.getTracks().forEach(t=>t.onended=()=>{
+   if(seq!==sequence||stream!==s)return;
+   if(mode==='rec')stop();
+   if(t.kind==='audio')micId='';
+   detach();
+   if(!['finish','play'].includes(mode))unavailable('相機或麥克風中斷，請重新啟用。');
+  });
   await live.play();if(sequence!==seq)return;
   try{
    ctx=new AudioContext();ctx.resume().catch(()=>{});analyser=ctx.createAnalyser();analyser.fftSize=2048;
    samples=new Float32Array(analyser.fftSize);ctx.createMediaStreamSource(s).connect(analyser);
   }catch{analyser=null}
-  show('ready');keepOn();
+  micId=wanted;
+  setZoom(facing==='user'?frontZoom:rearZoom);
+  show('ready');keepOn();listMics();
+  if(!supportsCrop)el('hint').textContent='此瀏覽器不支援錄影縮放，將以原始畫面錄影。';
  }catch(e){
   if(seq!==sequence)return;
-  if(restore&&e.name!=='NotAllowedError'){facing=restore;await connect();if(mode==='ready')notice.textContent='未找到另一個鏡頭，已切回原來的鏡頭。';return}
+  if(restore&&e.name!=='NotAllowedError'){facing=restore;await connect();if(mode==='ready')el('hint').textContent='未找到另一個鏡頭，已切回原來的鏡頭。';return}
+  if(!retrying&&(wanted!==previousMic||wanted)){
+   const fallback=wanted!==previousMic?previousMic:'';
+   await connect(null,fallback,true);
+   if(mode==='ready')el('hint').textContent='無法使用所選麥克風，已切回 '+(stream.getAudioTracks()[0].label||'原本的輸入')+'。';
+   return;
+  }
+  micId='';
   unavailable(e.name==='NotAllowedError'?'請在 Safari 的網站設定允許相機及麥克風，再重新啟用。':'無法開啟相機或麥克風。請關閉佔用相機的程式，再試一次。')
  }
 }
@@ -204,20 +370,23 @@ function record(){
  notice.textContent='';const seq=sequence;const chunks=[];let failed=false;
  try{
   const type=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported?.(t)&&review.canPlayType(t));
+  ++playId;review.pause();live.hidden=false;
+  if(live.paused)live.play().catch(()=>{});
+  const source=captureSource();
   let r;
-  try{r=new MediaRecorder(stream,{...(type?{mimeType:type}:{}),videoBitsPerSecond:3200000,audioBitsPerSecond:160000})}catch{r=new MediaRecorder(stream)}
+  try{r=new MediaRecorder(source,{...(type?{mimeType:type}:{}),videoBitsPerSecond:3200000,audioBitsPerSecond:160000})}catch{r=new MediaRecorder(source)}
   rec=r;r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   r.onerror=()=>{failed=true};
   r.onstop=()=>{
    if(seq!==sequence||rec!==r)return;
-   clearTimeout(limit);rec=null;
+   clearTimeout(limit);rec=null;endCrop();
    if(failed||!chunks.length){notice.textContent='未能錄製，請再試一次。';show(url?'done':'ready');return}
    const mime=(chunks[0].type||r.mimeType||type||'video/mp4').split(';')[0];
    const name='DaCapo-'+new Date().toISOString().replace(/[:.]/g,'-')+(mime.includes('mp4')?'.mp4':'.webm');
    present(new File(chunks,name,{type:mime}));
   };
-  ++playId;review.pause();r.start(1000);started=performance.now();show('rec');limit=setTimeout(stop,300000);
- }catch{show(url?'done':'ready');notice.textContent='錄影失敗，請重試或改用裝置相機。';nativeBtn.hidden=false}
+  r.start(1000);started=performance.now();show('rec');if(canvasTrack)drawCrop(true);limit=setTimeout(stop,300000);
+ }catch{endCrop();rec=null;show(url?'done':'ready');notice.textContent='錄影失敗，請重試或改用裝置相機。';nativeBtn.hidden=false}
 }
 function present(f){release();file=f;url=URL.createObjectURL(f);save.download=f.name;play()}
 function stop(){
@@ -235,7 +404,7 @@ review.onerror=()=>{if(mode==='play'&&review.hasAttribute('src')){show('done');n
 function action(){
  const now=performance.now();if(now-last<320||primary.disabled)return;last=now;
  if(!tapPlay.hidden){play();return}
- if(!stream&&url){native.click();return}
+ if(!stream&&url){connect();return}
  if(mode==='off')connect();else if(mode==='rec')stop();else record();
 }
 primary.onclick=action;replay.onclick=play;
@@ -252,7 +421,7 @@ save.onclick=async e=>{
 };
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){if(mode==='rec')stop();return}
- keepOn();if(stream&&live.paused&&!live.hidden)live.play().catch(()=>{});
+ keepOn();if(stream)listMics();if(stream&&live.paused&&!live.hidden)live.play().catch(()=>{});
  if(mode==='play'&&review.paused&&!review.ended){tapPlay.hidden=false;el('status').textContent='待播放'}
 });
 el('exit').onclick=()=>{if(confirm('結束練習會關閉鏡頭及麥克風，並清除未儲存的片段。確定結束？'))closeAll()};
@@ -261,13 +430,14 @@ el('full').hidden=!document.fullscreenEnabled;
 el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice.textContent='請從 Safari 分享選單加入主畫面，使用獨立視窗。'}};
 document.onfullscreenchange=()=>{el('full').lastChild.textContent=document.fullscreenElement?'離開全螢幕':'全螢幕'};
 document.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target===mic)return;
  if(e.code==='Space'||e.key===' '){e.preventDefault();if(!e.repeat)action()}
  if(e.code==='KeyR'&&!e.repeat&&!replay.disabled)play();
 });
 window.addEventListener('pagehide',()=>closeAll());
 const pad=n=>String(Math.floor(n)).padStart(2,'0');
 function draw(now){
+ if(stream&&!live.hidden&&(canvasTrack||zoomValue>1))drawCrop();
  if(mode==='rec'||mode==='play'){
   const t=mode==='rec'?Math.max(0,(now-started)/1000):review.currentTime;
   el('clock').textContent=pad(t/60)+':'+pad(t%60);
